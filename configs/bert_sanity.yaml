@@ -1,0 +1,7 @@
+model_name: "bert-base-uncased"
+epochs: 3
+learning_rate: 2.0e-5
+batch_size: 32
+max_length: 512
+dataset_path: "data/eclipse_mozilla"
+output_path: "results/bert_sanity.json"
