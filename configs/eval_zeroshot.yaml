@@ -1,0 +1,7 @@
+model_name: "Qwen/Qwen2.5-VL-7B-Instruct"
+quantization: "nf4"
+max_new_tokens: 10
+batch_size: 8
+dataset_path: "data/eclipse_mozilla"
+split: "test"
+output_path: "results/zeroshot_text.json"

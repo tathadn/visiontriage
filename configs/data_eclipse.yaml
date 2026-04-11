@@ -1,0 +1,8 @@
+dataset_name: "AliArshad/Bugzilla_Eclipse_Bug_Reports_Dataset"
+output_dir: "data/eclipse_mozilla"
+stats_dir: "data/stats"
+severe_labels: ["blocker", "critical", "major"]
+non_severe_labels: ["minor", "trivial"]
+exclude_labels: ["normal", "enhancement"]
+test_size: 0.2
+random_seed: 42
