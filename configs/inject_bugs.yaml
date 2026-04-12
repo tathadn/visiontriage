@@ -1,0 +1,31 @@
+rico_dir: "data/rico_screenshots"
+output_dir: "data/injected"
+stats_dir: "data/stats"
+
+target_total: 6000
+
+severity_priors:
+  blocker: 0.048
+  critical: 0.359
+  major: 0.277
+  minor: 0.190
+  trivial: 0.126
+
+bug_type_to_severity:
+  crash_dialog: blocker
+  occlude_element: critical
+  overlap_siblings: major
+  wrong_color: minor
+  subtle_offset: trivial
+
+package_cap: 8
+rng_seed: 42
+gold_review_size: 200
+
+min_element_pixels: 20
+
+mono_font_paths:
+  - "/usr/share/fonts/truetype/DejaVuSansMono.ttf"
+  - "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+  - "/usr/share/fonts/TTF/DejaVuSansMono.ttf"
+  - "/usr/share/fonts/truetype/LiberationMono-Regular.ttf"
