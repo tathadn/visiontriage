@@ -1,0 +1,27 @@
+dataset_name: "creative-graphic-design/Rico"
+dataset_config: "ui-screenshots-and-view-hierarchies"
+split: "train"
+output_dir: "data/rico_screenshots"
+stats_dir: "data/stats"
+
+target_count: 3000
+min_interactive_elements: 6
+
+interactive_class_substrings:
+  - "Button"
+  - "EditText"
+  - "CheckBox"
+  - "Spinner"
+  - "ListView"
+  - "RecyclerView"
+  - "Switch"
+  - "SeekBar"
+  - "RatingBar"
+  - "CheckedTextView"
+  - "RadioGroup"
+
+image_format: "jpg"
+image_quality: 90
+
+shuffle_seed: 42
+cleanup_hf_cache_after: true
