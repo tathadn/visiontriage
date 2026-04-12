@@ -1,0 +1,78 @@
+{
+  "timestamp": "2026-04-12T00:27:18.284211+00:00",
+  "task": "config_a_text_baseline",
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "lora_rank": 32,
+  "epochs": 3,
+  "test_size": 3303,
+  "unknown_predictions": 0,
+  "prediction_distribution": {
+    "critical": 1069,
+    "blocker": 72,
+    "trivial": 398,
+    "major": 1173,
+    "minor": 591
+  },
+  "binary": {
+    "valid_samples": 3303,
+    "accuracy": 0.8861640932485619,
+    "precision": 0.9075194468452895,
+    "recall": 0.9283819628647215,
+    "f1": 0.9178321678321678,
+    "mcc": 0.7331894933425379
+  },
+  "multiclass": {
+    "accuracy": 0.6905843172873145,
+    "report": {
+      "blocker": {
+        "precision": 0.8194444444444444,
+        "recall": 0.3575757575757576,
+        "f1-score": 0.4978902953586498,
+        "support": 165.0
+      },
+      "critical": {
+        "precision": 0.8933582787652011,
+        "recall": 0.8031959629941127,
+        "f1-score": 0.845881310894597,
+        "support": 1189.0
+      },
+      "major": {
+        "precision": 0.5993179880647911,
+        "recall": 0.7742290748898678,
+        "f1-score": 0.6756367131186929,
+        "support": 908.0
+      },
+      "minor": {
+        "precision": 0.5346869712351946,
+        "recall": 0.5080385852090032,
+        "f1-score": 0.5210222588623248,
+        "support": 622.0
+      },
+      "trivial": {
+        "precision": 0.6231155778894473,
+        "recall": 0.5918854415274463,
+        "f1-score": 0.6070991432068543,
+        "support": 419.0
+      },
+      "unknown": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "accuracy": 0.6905843172873145,
+      "macro avg": {
+        "precision": 0.5783205433998464,
+        "recall": 0.5058208036993647,
+        "f1-score": 0.5245882869068531,
+        "support": 3303.0
+      },
+      "weighted avg": {
+        "precision": 0.7070096225225422,
+        "recall": 0.6905843172873145,
+        "f1-score": 0.6902310926175187,
+        "support": 3303.0
+      }
+    }
+  }
+}
