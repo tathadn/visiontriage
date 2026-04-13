@@ -1,0 +1,30 @@
+model_name: "Qwen/Qwen2.5-VL-7B-Instruct"
+
+input_dir: "data/injected"
+output_dir: "data/multimodal"
+raw_dir: "data/multimodal/_raw"
+stats_dir: "data/stats"
+results_dir: "results"
+
+batch_size: 4
+max_new_tokens: 300
+max_image_pixels: 602112
+checkpoint_every: 100
+
+train_ratio: 0.8
+val_ratio: 0.1
+test_ratio: 0.1
+split_seed: 42
+
+system_prompt: |
+  You are an experienced QA engineer reviewing a mobile app bug.
+  You are shown a screenshot of the app in a buggy state.
+  You must write a Bugzilla-style bug report as a valid JSON object with exactly these fields:
+    "summary": string, one line describing the bug
+    "steps_to_reproduce": array of short strings, each one step
+    "actual_behavior": string describing what the screenshot shows
+    "expected_behavior": string describing the correct behavior
+    "severity": one of "blocker", "critical", "major", "minor", "trivial"
+  Respond with ONLY the JSON object. No prose before or after, no markdown fences.
+
+user_prompt: "Write the bug report for this screenshot."

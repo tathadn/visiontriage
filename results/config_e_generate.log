@@ -1,0 +1,81 @@
+2026-04-12 01:27:20 [generate_reports] INFO: Found 5551 injected samples
+2026-04-12 01:27:20 [generate_reports] INFO: Pending: 5551 samples, batch_size=4
+2026-04-12 01:27:20 [generate_reports] INFO: Loading Qwen/Qwen2.5-VL-7B-Instruct in 4-bit NF4...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/729 [00:00<?, ?it/s]Loading weights:   0%|          | 1/729 [00:00<01:27,  8.29it/s]Loading weights:   0%|          | 2/729 [00:00<01:27,  8.30it/s]/home/simurghnobackup/tdebnath/vision_triage/.venv/lib64/python3.13/site-packages/bitsandbytes/backends/cuda/ops.py:213: FutureWarning: _check_is_size will be removed in a future PyTorch release along with guard_size_oblivious.     Use _check(i >= 0) instead.
+  torch._check_is_size(blocksize)
+Loading weights:   2%|▏         | 16/729 [00:00<00:11, 61.19it/s]Loading weights:   5%|▌         | 40/729 [00:00<00:05, 120.48it/s]Loading weights:   9%|▉         | 64/729 [00:00<00:04, 153.39it/s]Loading weights:  12%|█▏        | 88/729 [00:00<00:03, 172.67it/s]Loading weights:  15%|█▌        | 112/729 [00:00<00:03, 185.41it/s]Loading weights:  19%|█▊        | 136/729 [00:00<00:03, 193.81it/s]Loading weights:  22%|██▏       | 160/729 [00:01<00:02, 199.51it/s]Loading weights:  25%|██▌       | 184/729 [00:01<00:02, 203.19it/s]Loading weights:  29%|██▊       | 208/729 [00:01<00:02, 205.61it/s]Loading weights:  32%|███▏      | 232/729 [00:01<00:02, 207.43it/s]Loading weights:  35%|███▌      | 256/729 [00:01<00:02, 209.05it/s]Loading weights:  38%|███▊      | 280/729 [00:01<00:02, 209.91it/s]Loading weights:  42%|████▏     | 304/729 [00:01<00:02, 210.77it/s]Loading weights:  45%|████▍     | 328/729 [00:01<00:01, 210.09it/s]Loading weights:  61%|██████    | 445/729 [00:01<00:00, 472.78it/s]Loading weights:  86%|████████▌ | 628/729 [00:02<00:00, 854.49it/s]Loading weights: 100%|██████████| 729/729 [00:02<00:00, 349.21it/s]
+2026-04-12 01:27:26 [generate_reports] INFO: Model loaded. VRAM: 5.91 GB
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/home/simurghnobackup/tdebnath/vision_triage/.venv/lib64/python3.13/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py:1173: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /home/grad22/tdebnath/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1505.)
+  split_sizes = (image_grid_thw.prod(-1) // self.visual.spatial_merge_size**2).tolist()
+2026-04-12 01:29:11 [generate_reports] INFO: Checkpoint: 100 / 5551 done (104.8s, 1.05 s/sample, ETA 95.2min)
+2026-04-12 01:30:54 [generate_reports] INFO: Checkpoint: 200 / 5551 done (207.2s, 1.04 s/sample, ETA 92.4min)
+2026-04-12 01:32:45 [generate_reports] INFO: Checkpoint: 300 / 5551 done (318.2s, 1.06 s/sample, ETA 92.8min)
+2026-04-12 01:34:27 [generate_reports] INFO: Checkpoint: 400 / 5551 done (420.1s, 1.05 s/sample, ETA 90.2min)
+2026-04-12 01:36:09 [generate_reports] INFO: Checkpoint: 500 / 5551 done (523.0s, 1.05 s/sample, ETA 88.0min)
+2026-04-12 01:37:54 [generate_reports] INFO: Checkpoint: 600 / 5551 done (627.9s, 1.05 s/sample, ETA 86.4min)
+2026-04-12 01:39:36 [generate_reports] INFO: Checkpoint: 700 / 5551 done (729.9s, 1.04 s/sample, ETA 84.3min)
+2026-04-12 01:41:16 [generate_reports] INFO: Checkpoint: 800 / 5551 done (830.0s, 1.04 s/sample, ETA 82.2min)
+2026-04-12 01:42:58 [generate_reports] INFO: Checkpoint: 900 / 5551 done (932.1s, 1.04 s/sample, ETA 80.3min)
+2026-04-12 01:44:39 [generate_reports] INFO: Checkpoint: 1000 / 5551 done (1032.9s, 1.03 s/sample, ETA 78.3min)
+2026-04-12 01:46:25 [generate_reports] INFO: Checkpoint: 1100 / 5551 done (1138.3s, 1.03 s/sample, ETA 76.8min)
+2026-04-12 01:48:06 [generate_reports] INFO: Checkpoint: 1200 / 5551 done (1239.6s, 1.03 s/sample, ETA 74.9min)
+2026-04-12 01:49:49 [generate_reports] INFO: Checkpoint: 1300 / 5551 done (1342.6s, 1.03 s/sample, ETA 73.2min)
+2026-04-12 01:51:32 [generate_reports] INFO: Checkpoint: 1400 / 5551 done (1445.5s, 1.03 s/sample, ETA 71.4min)
+2026-04-12 01:53:14 [generate_reports] INFO: Checkpoint: 1500 / 5551 done (1547.6s, 1.03 s/sample, ETA 69.7min)
+2026-04-12 01:54:58 [generate_reports] INFO: Checkpoint: 1600 / 5551 done (1652.0s, 1.03 s/sample, ETA 68.0min)
+2026-04-12 01:56:40 [generate_reports] INFO: Checkpoint: 1700 / 5551 done (1753.5s, 1.03 s/sample, ETA 66.2min)
+2026-04-12 01:58:20 [generate_reports] INFO: Checkpoint: 1800 / 5551 done (1853.5s, 1.03 s/sample, ETA 64.4min)
+2026-04-12 02:00:05 [generate_reports] INFO: Checkpoint: 1900 / 5551 done (1958.5s, 1.03 s/sample, ETA 62.7min)
+2026-04-12 02:01:50 [generate_reports] INFO: Checkpoint: 2000 / 5551 done (2064.0s, 1.03 s/sample, ETA 61.1min)
+2026-04-12 02:03:37 [generate_reports] INFO: Checkpoint: 2100 / 5551 done (2170.4s, 1.03 s/sample, ETA 59.4min)
+2026-04-12 02:05:22 [generate_reports] INFO: Checkpoint: 2200 / 5551 done (2275.2s, 1.03 s/sample, ETA 57.8min)
+2026-04-12 02:07:10 [generate_reports] INFO: Checkpoint: 2300 / 5551 done (2383.7s, 1.04 s/sample, ETA 56.2min)
+2026-04-12 02:08:55 [generate_reports] INFO: Checkpoint: 2400 / 5551 done (2488.9s, 1.04 s/sample, ETA 54.5min)
+2026-04-12 02:10:41 [generate_reports] INFO: Checkpoint: 2500 / 5551 done (2595.0s, 1.04 s/sample, ETA 52.8min)
+2026-04-12 02:12:21 [generate_reports] INFO: Checkpoint: 2600 / 5551 done (2694.5s, 1.04 s/sample, ETA 51.0min)
+2026-04-12 02:14:06 [generate_reports] INFO: Checkpoint: 2700 / 5551 done (2799.6s, 1.04 s/sample, ETA 49.3min)
+2026-04-12 02:15:53 [generate_reports] INFO: Checkpoint: 2800 / 5551 done (2906.4s, 1.04 s/sample, ETA 47.6min)
+2026-04-12 02:17:38 [generate_reports] INFO: Checkpoint: 2900 / 5551 done (3011.9s, 1.04 s/sample, ETA 45.9min)
+2026-04-12 02:19:26 [generate_reports] INFO: Checkpoint: 3000 / 5551 done (3119.9s, 1.04 s/sample, ETA 44.2min)
+2026-04-12 02:21:13 [generate_reports] INFO: Checkpoint: 3100 / 5551 done (3226.2s, 1.04 s/sample, ETA 42.5min)
+2026-04-12 02:22:53 [generate_reports] INFO: Checkpoint: 3200 / 5551 done (3326.7s, 1.04 s/sample, ETA 40.7min)
+2026-04-12 02:24:35 [generate_reports] INFO: Checkpoint: 3300 / 5551 done (3428.5s, 1.04 s/sample, ETA 39.0min)
+2026-04-12 02:26:17 [generate_reports] INFO: Checkpoint: 3400 / 5551 done (3530.2s, 1.04 s/sample, ETA 37.2min)
+2026-04-12 02:28:00 [generate_reports] INFO: Checkpoint: 3500 / 5551 done (3633.4s, 1.04 s/sample, ETA 35.5min)
+2026-04-12 02:29:44 [generate_reports] INFO: Checkpoint: 3600 / 5551 done (3737.3s, 1.04 s/sample, ETA 33.8min)
+2026-04-12 02:31:26 [generate_reports] INFO: Checkpoint: 3700 / 5551 done (3839.5s, 1.04 s/sample, ETA 32.0min)
+2026-04-12 02:33:07 [generate_reports] INFO: Checkpoint: 3800 / 5551 done (3940.7s, 1.04 s/sample, ETA 30.3min)
+2026-04-12 02:34:49 [generate_reports] INFO: Checkpoint: 3900 / 5551 done (4042.8s, 1.04 s/sample, ETA 28.5min)
+2026-04-12 02:36:30 [generate_reports] INFO: Checkpoint: 4000 / 5551 done (4144.1s, 1.04 s/sample, ETA 26.8min)
+2026-04-12 02:38:15 [generate_reports] INFO: Checkpoint: 4100 / 5551 done (4248.9s, 1.04 s/sample, ETA 25.1min)
+2026-04-12 02:39:57 [generate_reports] INFO: Checkpoint: 4200 / 5551 done (4351.0s, 1.04 s/sample, ETA 23.3min)
+2026-04-12 02:41:43 [generate_reports] INFO: Checkpoint: 4300 / 5551 done (4456.2s, 1.04 s/sample, ETA 21.6min)
+2026-04-12 02:43:23 [generate_reports] INFO: Checkpoint: 4400 / 5551 done (4556.7s, 1.04 s/sample, ETA 19.9min)
+2026-04-12 02:45:03 [generate_reports] INFO: Checkpoint: 4500 / 5551 done (4656.5s, 1.03 s/sample, ETA 18.1min)
+2026-04-12 02:46:42 [generate_reports] INFO: Checkpoint: 4600 / 5551 done (4755.5s, 1.03 s/sample, ETA 16.4min)
+2026-04-12 02:48:21 [generate_reports] INFO: Checkpoint: 4700 / 5551 done (4855.0s, 1.03 s/sample, ETA 14.7min)
+2026-04-12 02:50:06 [generate_reports] INFO: Checkpoint: 4800 / 5551 done (4959.5s, 1.03 s/sample, ETA 12.9min)
+2026-04-12 02:51:49 [generate_reports] INFO: Checkpoint: 4900 / 5551 done (5062.9s, 1.03 s/sample, ETA 11.2min)
+2026-04-12 02:53:33 [generate_reports] INFO: Checkpoint: 5000 / 5551 done (5166.2s, 1.03 s/sample, ETA 9.5min)
+2026-04-12 02:55:14 [generate_reports] INFO: Checkpoint: 5100 / 5551 done (5267.7s, 1.03 s/sample, ETA 7.8min)
+2026-04-12 02:56:58 [generate_reports] INFO: Checkpoint: 5200 / 5551 done (5371.1s, 1.03 s/sample, ETA 6.0min)
+2026-04-12 02:58:33 [generate_reports] INFO: Checkpoint: 5300 / 5551 done (5466.5s, 1.03 s/sample, ETA 4.3min)
+2026-04-12 03:00:07 [generate_reports] INFO: Checkpoint: 5400 / 5551 done (5560.5s, 1.03 s/sample, ETA 2.6min)
+2026-04-12 03:01:42 [generate_reports] INFO: Checkpoint: 5500 / 5551 done (5655.6s, 1.03 s/sample, ETA 0.9min)
+2026-04-12 03:02:31 [generate_reports] INFO: Generation done in 5704.9s (1.03 s/sample)
+2026-04-12 03:02:31 [generate_reports] INFO: Freeing GPU memory...
+2026-04-12 03:02:32 [generate_reports] INFO: GPU freed: 0.03 GB allocated
+2026-04-12 03:02:32 [generate_reports] INFO: Total records: 5551 / 5551 samples
+2026-04-12 03:02:32 [generate_reports] INFO: Config E metrics saved.
+2026-04-12 03:02:32 [generate_reports] INFO: Binary — Acc: 0.660, F1: 0.794, MCC: 0.010 (unknown: 2/5551)
+2026-04-12 03:02:32 [generate_reports] INFO: Creating 80/10/10 app-level split...
+2026-04-12 03:02:32 [generate_reports] INFO: train: 4441 samples, 1273 unique packages, severity={'trivial': 596, 'critical': 1567, 'major': 1127, 'minor': 925, 'blocker': 226}
+2026-04-12 03:02:32 [generate_reports] INFO: val: 555 samples, 168 unique packages, severity={'minor': 100, 'critical': 198, 'trivial': 76, 'major': 149, 'blocker': 32}
+2026-04-12 03:02:32 [generate_reports] INFO: test: 555 samples, 165 unique packages, severity={'trivial': 71, 'major': 150, 'minor': 115, 'critical': 189, 'blocker': 30}
+Saving the dataset (0/1 shards):   0%|          | 0/4441 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 4441/4441 [00:00<00:00, 664581.99 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 4441/4441 [00:00<00:00, 653804.99 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/555 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 555/555 [00:00<00:00, 165329.45 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 555/555 [00:00<00:00, 161040.38 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/555 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 555/555 [00:00<00:00, 173215.17 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 555/555 [00:00<00:00, 168598.44 examples/s]
+2026-04-12 03:02:32 [generate_reports] INFO: Multimodal dataset saved to /home/simurghnobackup/tdebnath/vision_triage/data/multimodal
+2026-04-12 03:02:32 [generate_reports] INFO: Stats saved: /home/simurghnobackup/tdebnath/vision_triage/data/stats/multimodal_stats.json
