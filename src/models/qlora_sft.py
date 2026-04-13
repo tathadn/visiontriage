@@ -36,11 +36,40 @@ CLASSIFICATION_PROMPT = (
     "Respond with ONLY the severity label, nothing else."
 )
 
+CLASSIFICATION_PROMPT_MULTI = (
+    "You are a software QA expert. Given the following bug report, "
+    "classify its severity as one of: blocker, critical, major, minor, trivial.\n\n"
+    "Summary: {summary}\n\n"
+    "Steps to reproduce:\n{steps_to_reproduce}\n\n"
+    "Actual behavior: {actual_behavior}\n\n"
+    "Expected behavior: {expected_behavior}\n\n"
+    "Respond with ONLY the severity label, nothing else."
+)
 
-def format_sample(summary: str, severity: str, processor: AutoProcessor) -> dict:
+
+def _format_steps(steps) -> str:
+    if isinstance(steps, list):
+        return "\n".join(f"- {s}" for s in steps)
+    return str(steps) if steps is not None else ""
+
+
+def build_prompt(row: dict, dataset_format: str) -> str:
+    """Build the classification prompt from a dataset row."""
+    if dataset_format == "multi":
+        return CLASSIFICATION_PROMPT_MULTI.format(
+            summary=row.get("summary", ""),
+            steps_to_reproduce=_format_steps(row.get("steps_to_reproduce")),
+            actual_behavior=row.get("actual_behavior", ""),
+            expected_behavior=row.get("expected_behavior", ""),
+        )
+    return CLASSIFICATION_PROMPT.format(summary=row["summary"])
+
+
+def format_sample(row: dict, severity: str, processor: AutoProcessor, dataset_format: str = "single") -> dict:
     """Format a single sample into chat messages for training."""
+    prompt = build_prompt(row, dataset_format)
     messages = [
-        {"role": "user", "content": [{"type": "text", "text": CLASSIFICATION_PROMPT.format(summary=summary)}]},
+        {"role": "user", "content": [{"type": "text", "text": prompt}]},
         {"role": "assistant", "content": [{"type": "text", "text": severity}]},
     ]
     text = processor.apply_chat_template(messages, tokenize=False)
@@ -114,10 +143,16 @@ def train(config: dict) -> None:
     train_cfg = config["training"]
     max_length = train_cfg["max_length"]
 
+    dataset_format = config.get("dataset_format", "single")
+    label_column = config.get("label_column", "severity")
+    task_name = config.get("task_name", "config_a_text_baseline")
+
     def tokenize_fn(examples):
         texts = []
-        for summary, severity in zip(examples["summary"], examples["severity"]):
-            formatted = format_sample(summary, severity, processor)
+        n = len(examples[label_column])
+        for i in range(n):
+            row = {k: examples[k][i] for k in examples}
+            formatted = format_sample(row, row[label_column], processor, dataset_format)
             texts.append(formatted["text"])
 
         encodings = processor.tokenizer(
@@ -192,12 +227,13 @@ def train(config: dict) -> None:
     ground_truth_binary = []
 
     test_data = load_from_disk(str(dataset_path))["test"]
+    has_binary_col = "severity_binary" in test_data.column_names
     for i in range(len(test_data)):
-        summary = test_data[i]["summary"]
-        gt_severity = test_data[i]["severity"]
-        gt_binary = test_data[i]["severity_binary"]
+        row = test_data[i]
+        gt_severity = row[label_column]
+        gt_binary = row["severity_binary"] if has_binary_col else to_binary(gt_severity)
 
-        prompt = CLASSIFICATION_PROMPT.format(summary=summary)
+        prompt = build_prompt(row, dataset_format)
         messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
         text_input = processor.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
@@ -230,7 +266,7 @@ def train(config: dict) -> None:
     unknown_count = sum(1 for p in predictions if p == "unknown")
 
     metrics = {
-        "task": "config_a_text_baseline",
+        "task": task_name,
         "model": config["model_name"],
         "lora_rank": lora_cfg["rank"],
         "epochs": train_cfg["epochs"],
