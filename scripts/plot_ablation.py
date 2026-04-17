@@ -30,7 +30,7 @@ CONFIGS: list[tuple[str, str, str, str]] = [
     ("B (text synth)", "config_b_text_synthetic.json", "synthetic", ""),
     ("C (image)", "config_c_image_only.json", "synthetic", ""),
     ("D (multimodal)", "config_d_multimodal.json", "synthetic", ""),
-    ("E (zero-shot)", "config_e_multimodal_zeroshot.json", "synthetic (full)", ""),
+    ("E (zero-shot)", "config_e_multimodal_zeroshot_test555.json", "synthetic", ""),
 ]
 
 METRICS: list[tuple[str, tuple[str, str]]] = [
