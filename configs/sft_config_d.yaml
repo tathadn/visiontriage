@@ -1,0 +1,19 @@
+base_config: sft_text_baseline.yaml
+
+dataset_path: "data/multimodal"
+output_adapter: "models/config_d_multimodal"
+output_metrics: "results/config_d_multimodal.json"
+
+task_name: "config_d_multimodal"
+dataset_format: "multimodal"
+label_column: "severity_true"
+injected_dir: "data/injected"
+
+image:
+  min_pixels: 200704   # 256 * 28 * 28
+  max_pixels: 602112   # 768 * 28 * 28
+
+training:
+  max_length: 2048
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 8

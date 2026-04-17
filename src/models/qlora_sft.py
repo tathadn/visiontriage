@@ -6,7 +6,9 @@ from pathlib import Path
 
 import torch
 from datasets import load_from_disk
+from PIL import Image
 from peft import LoraConfig, get_peft_model, TaskType
+from qwen_vl_utils import process_vision_info
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -15,6 +17,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+from torch.utils.data import Dataset as TorchDataset
 from transformers import (
     AutoModelForImageTextToText,
     AutoProcessor,
@@ -46,6 +49,22 @@ CLASSIFICATION_PROMPT_MULTI = (
     "Respond with ONLY the severity label, nothing else."
 )
 
+CLASSIFICATION_PROMPT_IMAGE_ONLY = (
+    "Classify the severity of the bug shown as one of: "
+    "blocker, critical, major, minor, trivial."
+)
+
+CLASSIFICATION_PROMPT_MULTIMODAL = (
+    "You are a software QA expert. You are given a screenshot of a buggy "
+    "application and a text report describing the bug. "
+    "Classify its severity as one of: blocker, critical, major, minor, trivial.\n\n"
+    "Summary: {summary}\n\n"
+    "Steps to reproduce:\n{steps_to_reproduce}\n\n"
+    "Actual behavior: {actual_behavior}\n\n"
+    "Expected behavior: {expected_behavior}\n\n"
+    "Respond with ONLY the severity label, nothing else."
+)
+
 
 def _format_steps(steps) -> str:
     if isinstance(steps, list):
@@ -57,6 +76,15 @@ def build_prompt(row: dict, dataset_format: str) -> str:
     """Build the classification prompt from a dataset row."""
     if dataset_format == "multi":
         return CLASSIFICATION_PROMPT_MULTI.format(
+            summary=row.get("summary", ""),
+            steps_to_reproduce=_format_steps(row.get("steps_to_reproduce")),
+            actual_behavior=row.get("actual_behavior", ""),
+            expected_behavior=row.get("expected_behavior", ""),
+        )
+    if dataset_format == "image_only":
+        return CLASSIFICATION_PROMPT_IMAGE_ONLY
+    if dataset_format == "multimodal":
+        return CLASSIFICATION_PROMPT_MULTIMODAL.format(
             summary=row.get("summary", ""),
             steps_to_reproduce=_format_steps(row.get("steps_to_reproduce")),
             actual_behavior=row.get("actual_behavior", ""),
@@ -93,8 +121,146 @@ def to_binary(severity: str) -> int:
     return -1
 
 
+class ImageOnlySFTDataset(TorchDataset):
+    """Dataset for image-only severity classification (loads images on the fly)."""
+
+    def __init__(self, hf_dataset, injected_dir: Path, processor, max_length: int,
+                 label_column: str):
+        self.data = hf_dataset
+        self.injected_dir = injected_dir
+        self.processor = processor
+        self.max_length = max_length
+        self.label_column = label_column
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, idx):
+        row = self.data[idx]
+        rico_id = row["rico_id"]
+        bug_type = row["bug_type"]
+        severity = row[self.label_column]
+
+        image_path = self.injected_dir / f"{rico_id}__{bug_type}" / "buggy.png"
+        image = Image.open(image_path).convert("RGB")
+
+        messages = [
+            {"role": "user", "content": [
+                {"type": "image", "image": image},
+                {"type": "text", "text": CLASSIFICATION_PROMPT_IMAGE_ONLY},
+            ]},
+            {"role": "assistant", "content": [{"type": "text", "text": severity}]},
+        ]
+
+        text = self.processor.apply_chat_template(messages, tokenize=False)
+        image_inputs, _ = process_vision_info(messages)
+
+        inputs = self.processor(
+            text=[text], images=image_inputs,
+            padding="max_length", max_length=self.max_length,
+            truncation=True, return_tensors="pt",
+        )
+        result = {}
+        for k, v in inputs.items():
+            if k == "image_grid_thw":
+                result[k] = v          # keep (num_images, 3) for cat in collator
+            else:
+                result[k] = v.squeeze(0)
+
+        labels = result["input_ids"].clone()
+        labels[labels == self.processor.tokenizer.pad_token_id] = -100
+        result["labels"] = labels
+        return result
+
+
+class MultimodalSFTDataset(TorchDataset):
+    """Dataset for multimodal severity classification (image + text report)."""
+
+    def __init__(self, hf_dataset, injected_dir: Path, processor, max_length: int,
+                 label_column: str):
+        self.data = hf_dataset
+        self.injected_dir = injected_dir
+        self.processor = processor
+        self.max_length = max_length
+        self.label_column = label_column
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, idx):
+        row = self.data[idx]
+        rico_id = row["rico_id"]
+        bug_type = row["bug_type"]
+        severity = row[self.label_column]
+
+        image_path = self.injected_dir / f"{rico_id}__{bug_type}" / "buggy.png"
+        image = Image.open(image_path).convert("RGB")
+
+        prompt = build_prompt(row, "multimodal")
+
+        messages = [
+            {"role": "user", "content": [
+                {"type": "image", "image": image},
+                {"type": "text", "text": prompt},
+            ]},
+            {"role": "assistant", "content": [{"type": "text", "text": severity}]},
+        ]
+
+        text = self.processor.apply_chat_template(messages, tokenize=False)
+        image_inputs, _ = process_vision_info(messages)
+
+        inputs = self.processor(
+            text=[text], images=image_inputs,
+            padding="max_length", max_length=self.max_length,
+            truncation=True, return_tensors="pt",
+        )
+        result = {}
+        for k, v in inputs.items():
+            if k == "image_grid_thw":
+                result[k] = v
+            else:
+                result[k] = v.squeeze(0)
+
+        labels = result["input_ids"].clone()
+        labels[labels == self.processor.tokenizer.pad_token_id] = -100
+        result["labels"] = labels
+        return result
+
+
+class VLMDataCollator:
+    """Collator for VLM batches with variable-size pixel_values."""
+
+    def __init__(self, pad_token_id: int):
+        self.pad_token_id = pad_token_id
+
+    def __call__(self, features):
+        batch = {}
+        max_len = max(f["input_ids"].shape[0] for f in features)
+
+        for key in ("input_ids", "attention_mask", "labels", "mm_token_type_ids"):
+            if key not in features[0]:
+                continue
+            pad_val = -100 if key == "labels" else (
+                self.pad_token_id if key == "input_ids" else 0
+            )
+            tensors = []
+            for f in features:
+                t = f[key]
+                pad_len = max_len - t.shape[0]
+                if pad_len > 0:
+                    t = torch.nn.functional.pad(t, (0, pad_len), value=pad_val)
+                tensors.append(t)
+            batch[key] = torch.stack(tensors)
+
+        batch["pixel_values"] = torch.cat([f["pixel_values"] for f in features], dim=0)
+        batch["image_grid_thw"] = torch.cat(
+            [f["image_grid_thw"] for f in features], dim=0
+        )
+        return batch
+
+
 def train(config: dict) -> None:
-    """QLoRA fine-tune Qwen2.5-VL for text-only severity classification."""
+    """QLoRA fine-tune Qwen2.5-VL for severity classification."""
     project_root = Path(__file__).resolve().parent.parent.parent
     dataset_path = project_root / config["dataset_path"]
     output_adapter = project_root / config["output_adapter"]
@@ -102,6 +268,10 @@ def train(config: dict) -> None:
 
     logger.info("Loading dataset from %s", dataset_path)
     ds = load_from_disk(str(dataset_path))
+
+    dataset_format = config.get("dataset_format", "single")
+    label_column = config.get("label_column", "severity")
+    task_name = config.get("task_name", "config_a_text_baseline")
 
     # Load model in 4-bit
     logger.info("Loading %s in 4-bit NF4", config["model_name"])
@@ -118,6 +288,17 @@ def train(config: dict) -> None:
         dtype=torch.bfloat16,
     )
     processor = AutoProcessor.from_pretrained(config["model_name"])
+
+    # Configure image resolution for modes that use images
+    if dataset_format in ("image_only", "multimodal"):
+        image_cfg = config.get("image", {})
+        processor.image_processor.min_pixels = image_cfg.get("min_pixels", 256 * 28 * 28)
+        processor.image_processor.max_pixels = image_cfg.get("max_pixels", 768 * 28 * 28)
+        logger.info(
+            "Image mode: min_pixels=%d, max_pixels=%d",
+            processor.image_processor.min_pixels,
+            processor.image_processor.max_pixels,
+        )
 
     # Ensure pad token
     if processor.tokenizer.pad_token is None:
@@ -142,36 +323,43 @@ def train(config: dict) -> None:
     # Format dataset
     train_cfg = config["training"]
     max_length = train_cfg["max_length"]
+    collator = None
 
-    dataset_format = config.get("dataset_format", "single")
-    label_column = config.get("label_column", "severity")
-    task_name = config.get("task_name", "config_a_text_baseline")
-
-    def tokenize_fn(examples):
-        texts = []
-        n = len(examples[label_column])
-        for i in range(n):
-            row = {k: examples[k][i] for k in examples}
-            formatted = format_sample(row, row[label_column], processor, dataset_format)
-            texts.append(formatted["text"])
-
-        encodings = processor.tokenizer(
-            texts, truncation=True, padding="max_length",
-            max_length=max_length, return_tensors="pt",
+    if dataset_format in ("image_only", "multimodal"):
+        injected_dir = project_root / config["injected_dir"]
+        ds_cls = MultimodalSFTDataset if dataset_format == "multimodal" else ImageOnlySFTDataset
+        logger.info("Building %s datasets (injected_dir=%s)", dataset_format, injected_dir)
+        train_ds = ds_cls(
+            ds["train"], injected_dir, processor, max_length, label_column,
         )
-        encodings["labels"] = encodings["input_ids"].clone()
-        # Mask padding tokens in labels
-        encodings["labels"][encodings["labels"] == processor.tokenizer.pad_token_id] = -100
-        return encodings
+        eval_ds = ds_cls(
+            ds["test"], injected_dir, processor, max_length, label_column,
+        )
+        collator = VLMDataCollator(pad_token_id=processor.tokenizer.pad_token_id)
+    else:
+        def tokenize_fn(examples):
+            texts = []
+            n = len(examples[label_column])
+            for i in range(n):
+                row = {k: examples[k][i] for k in examples}
+                formatted = format_sample(row, row[label_column], processor, dataset_format)
+                texts.append(formatted["text"])
 
-    logger.info("Tokenizing datasets...")
-    train_ds = ds["train"].map(tokenize_fn, batched=True, batch_size=64,
-                                remove_columns=ds["train"].column_names)
-    eval_ds = ds["test"].map(tokenize_fn, batched=True, batch_size=64,
-                              remove_columns=ds["test"].column_names)
+            encodings = processor.tokenizer(
+                texts, truncation=True, padding="max_length",
+                max_length=max_length, return_tensors="pt",
+            )
+            encodings["labels"] = encodings["input_ids"].clone()
+            encodings["labels"][encodings["labels"] == processor.tokenizer.pad_token_id] = -100
+            return encodings
 
-    train_ds.set_format("torch")
-    eval_ds.set_format("torch")
+        logger.info("Tokenizing datasets...")
+        train_ds = ds["train"].map(tokenize_fn, batched=True, batch_size=64,
+                                    remove_columns=ds["train"].column_names)
+        eval_ds = ds["test"].map(tokenize_fn, batched=True, batch_size=64,
+                                  remove_columns=ds["test"].column_names)
+        train_ds.set_format("torch")
+        eval_ds.set_format("torch")
 
     # Training args
     output_dir = str(output_adapter) + "_checkpoints"
@@ -199,6 +387,7 @@ def train(config: dict) -> None:
         args=training_args,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
+        data_collator=collator,
     )
 
     # Resume from checkpoint if available
@@ -228,19 +417,38 @@ def train(config: dict) -> None:
 
     test_data = load_from_disk(str(dataset_path))["test"]
     has_binary_col = "severity_binary" in test_data.column_names
+    injected_dir_eval = project_root / config["injected_dir"] if dataset_format in ("image_only", "multimodal") else None
+
     for i in range(len(test_data)):
         row = test_data[i]
         gt_severity = row[label_column]
         gt_binary = row["severity_binary"] if has_binary_col else to_binary(gt_severity)
 
         prompt = build_prompt(row, dataset_format)
-        messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
-        text_input = processor.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
-        inputs = processor.tokenizer(
-            text_input, return_tensors="pt", truncation=True, max_length=max_length,
-        ).to(model.device)
+
+        if dataset_format in ("image_only", "multimodal"):
+            image_path = injected_dir_eval / f"{row['rico_id']}__{row['bug_type']}" / "buggy.png"
+            image = Image.open(image_path).convert("RGB")
+            messages = [{"role": "user", "content": [
+                {"type": "image", "image": image},
+                {"type": "text", "text": prompt},
+            ]}]
+            text_input = processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True,
+            )
+            image_inputs, _ = process_vision_info(messages)
+            inputs = processor(
+                text=[text_input], images=image_inputs,
+                return_tensors="pt", padding=True,
+            ).to(model.device)
+        else:
+            messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+            text_input = processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True,
+            )
+            inputs = processor.tokenizer(
+                text_input, return_tensors="pt", truncation=True, max_length=max_length,
+            ).to(model.device)
 
         with torch.no_grad():
             output_ids = model.generate(
@@ -254,7 +462,7 @@ def train(config: dict) -> None:
         ground_truth_multi.append(gt_severity)
         ground_truth_binary.append(gt_binary)
 
-        if (i + 1) % 500 == 0 or (i + 1) == len(test_data):
+        if (i + 1) % 100 == 0 or (i + 1) == len(test_data):
             logger.info("Eval progress: %d/%d", i + 1, len(test_data))
 
     # Metrics
