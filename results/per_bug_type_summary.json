@@ -1,0 +1,70 @@
+{
+  "config_A": {
+    "file": "config_a_text_baseline.json",
+    "description": "text-only, eclipse_mozilla",
+    "status": "n/a",
+    "note": "eclipse_mozilla dataset has no injected bug_type field \u2014 per-bug-type accuracy is not defined for this config."
+  },
+  "config_B": {
+    "file": "config_b_text_synthetic.json",
+    "description": "text-only, synthetic",
+    "status": "ok",
+    "per_bug_type_accuracy": {
+      "crash_dialog": 1.0,
+      "occlude_element": 0.8095238095238095,
+      "overlap_siblings": 0.6333333333333333,
+      "wrong_color": 0.28695652173913044,
+      "subtle_offset": 0.014084507042253521
+    },
+    "overall_multiclass_accuracy": 0.5621621621621622
+  },
+  "config_C": {
+    "file": "config_c_image_only.json",
+    "description": "image-only",
+    "status": "ok",
+    "per_bug_type_accuracy": {
+      "crash_dialog": 1.0,
+      "occlude_element": 0.9047619047619048,
+      "overlap_siblings": 0.76,
+      "wrong_color": 0.24347826086956523,
+      "subtle_offset": 0.0
+    },
+    "overall_multiclass_accuracy": 0.618018018018018
+  },
+  "config_D": {
+    "file": "config_d_multimodal.json",
+    "description": "multimodal",
+    "status": "ok",
+    "per_bug_type_accuracy": {
+      "crash_dialog": 1.0,
+      "occlude_element": 0.8783068783068783,
+      "overlap_siblings": 0.64,
+      "wrong_color": 0.3217391304347826,
+      "subtle_offset": 0.014084507042253521
+    },
+    "overall_multiclass_accuracy": 0.5945945945945946
+  },
+  "config_E": {
+    "file": "config_e_multimodal_zeroshot.json",
+    "description": "zero-shot multimodal",
+    "status": "ok",
+    "per_bug_type_accuracy": {
+      "crash_dialog": 0.8020833333333334,
+      "occlude_element": 0.13613101330603888,
+      "overlap_siblings": 0.9032258064516129,
+      "wrong_color": 0.007894736842105263,
+      "subtle_offset": 0.0026917900403768506
+    },
+    "overall_multiclass_accuracy": 0.3235453071518645
+  },
+  "_meta": {
+    "bug_type_to_severity": {
+      "crash_dialog": "blocker",
+      "occlude_element": "critical",
+      "overlap_siblings": "major",
+      "wrong_color": "minor",
+      "subtle_offset": "trivial"
+    },
+    "note": "Per-bug-type accuracy equals per-severity recall because each injected bug type maps to exactly one severity (see src/data/inject_bugs.py)."
+  }
+}
