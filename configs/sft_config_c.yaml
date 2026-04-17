@@ -1,0 +1,19 @@
+base_config: sft_text_baseline.yaml
+
+dataset_path: "data/multimodal"
+output_adapter: "models/config_c_image_only"
+output_metrics: "results/config_c_image_only.json"
+
+task_name: "config_c_image_only"
+dataset_format: "image_only"
+label_column: "severity_true"
+injected_dir: "data/injected"
+
+image:
+  min_pixels: 200704   # 256 * 28 * 28
+  max_pixels: 602112   # 768 * 28 * 28
+
+training:
+  max_length: 1024
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 8
