@@ -1,0 +1,56 @@
+{
+  "pairs": {
+    "D_vs_B": {
+      "binary": {
+        "n01": 15,
+        "n10": 23,
+        "n_discordant": 38,
+        "statistic": 1.2894736842105263,
+        "p_value": 0.25614496660352326,
+        "method": "chi2_continuity_corrected",
+        "mode": "binary",
+        "n_common": 265,
+        "model_a_accuracy": 0.7924528301886793,
+        "model_b_accuracy": 0.7622641509433963
+      },
+      "multiclass": {
+        "n01": 13,
+        "n10": 33,
+        "n_discordant": 46,
+        "statistic": 7.8478260869565215,
+        "p_value": 0.005088185461451067,
+        "method": "chi2_continuity_corrected",
+        "mode": "multiclass",
+        "n_common": 265,
+        "model_a_accuracy": 0.7132075471698113,
+        "model_b_accuracy": 0.6377358490566037
+      }
+    },
+    "C_vs_B": {
+      "binary": {
+        "n01": 18,
+        "n10": 27,
+        "n_discordant": 45,
+        "statistic": 1.4222222222222223,
+        "p_value": 0.23303798227390204,
+        "method": "chi2_continuity_corrected",
+        "mode": "binary",
+        "n_common": 265,
+        "model_a_accuracy": 0.7962264150943397,
+        "model_b_accuracy": 0.7622641509433963
+      },
+      "multiclass": {
+        "n01": 18,
+        "n10": 39,
+        "n_discordant": 57,
+        "statistic": 7.017543859649122,
+        "p_value": 0.008071487425268014,
+        "method": "chi2_continuity_corrected",
+        "mode": "multiclass",
+        "n_common": 265,
+        "model_a_accuracy": 0.7169811320754716,
+        "model_b_accuracy": 0.6377358490566037
+      }
+    }
+  }
+}
