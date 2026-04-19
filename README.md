@@ -165,8 +165,8 @@ python demo/app.py   # Gradio UI — upload a screenshot, get a severity predict
 
 ## Released Artifacts
 
-- **Model (best performer, Config C, image-only):** [huggingface.co/tathadbn/visiontriage-config-c](https://huggingface.co/tathadbn/visiontriage-config-c)
-- **Dataset (5,551 multimodal pairs):** [huggingface.co/datasets/tathadbn/visiontriage-multimodal](https://huggingface.co/datasets/tathadbn/visiontriage-multimodal)
+- **Model (best performer, Config C, image-only):** [huggingface.co/tathadn/visiontriage-config-c](https://huggingface.co/tathadn/visiontriage-config-c)
+- **Dataset (5,551 multimodal pairs):** [huggingface.co/datasets/tathadn/visiontriage-multimodal](https://huggingface.co/datasets/tathadn/visiontriage-multimodal)
 - **Code:** [github.com/tathadn/visiontriage](https://github.com/tathadn/visiontriage)
 
 ---
